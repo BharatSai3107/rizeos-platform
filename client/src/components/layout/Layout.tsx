@@ -24,10 +24,33 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <Link to="/" className="text-white hover:text-purple-300 transition-colors">
                 Home
               </Link>
-              <Link to="/profile" className="text-white hover:text-purple-300 transition-colors">
-                Profile
-              </Link>
-              <span className="text-white">Welcome, {user?.firstName}</span>
+              {user && user.userType !== 'company' && (
+                <>
+                  <Link to="/app/seeker/dashboard" className="text-white hover:text-purple-300 transition-colors">
+                    Dashboard
+                  </Link>
+                  <Link to="/app/seeker/jobs" className="text-white hover:text-purple-300 transition-colors">
+                    Jobs
+                  </Link>
+                  <Link to="/app/seeker/profile" className="text-white hover:text-purple-300 transition-colors">
+                    Profile
+                  </Link>
+                </>
+              )}
+              {user && user.userType === 'company' && (
+                <>
+                  <Link to="/app/recruiter/dashboard" className="text-white hover:text-purple-300 transition-colors">
+                    Dashboard
+                  </Link>
+                  <Link to="/app/recruiter/post-job" className="text-white hover:text-purple-300 transition-colors">
+                    Post Job
+                  </Link>
+                  <Link to="/app/recruiter/my-jobs" className="text-white hover:text-purple-300 transition-colors">
+                    My Jobs
+                  </Link>
+                </>
+              )}
+              {user && <span className="text-white">Welcome, {user.firstName}</span>}
               <button
                 onClick={() => {
                   if (window.confirm('Are you sure you want to logout?')) {

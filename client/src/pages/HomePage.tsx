@@ -118,12 +118,12 @@ const HomePage: React.FC = () => {
               <span className="text-xl font-bold text-white">RizeOS</span>
             </motion.div>
 
-                        <div className="hidden md:flex items-center space-x-8">
+            <div className="hidden md:flex items-center space-x-8">
               <a href="#features" className="text-gray-300 hover:text-white transition-colors">Features</a>
               <a href="#about" className="text-gray-300 hover:text-white transition-colors">About</a>
               <a href="#contact" className="text-gray-300 hover:text-white transition-colors">Contact</a>
             </div>
-            
+
             <div className="flex items-center space-x-4">
               {user ? (
                 <>
@@ -146,6 +146,22 @@ const HomePage: React.FC = () => {
                   >
                     Browse Jobs
                   </Link>
+                  {user.userType === 'company' && (
+                    <>
+                      <Link 
+                        to="/app/recruiter/post-job"
+                        className="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-6 py-2 rounded-lg hover:from-purple-600 hover:to-pink-700 transition-all duration-300 transform hover:scale-105"
+                      >
+                        Post Job
+                      </Link>
+                      <Link 
+                        to="/app/recruiter/my-jobs"
+                        className="bg-gradient-to-r from-indigo-500 to-blue-600 text-white px-6 py-2 rounded-lg hover:from-indigo-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105"
+                      >
+                        My Jobs
+                      </Link>
+                    </>
+                  )}
                   <button 
                     onClick={() => {
                       if (window.confirm('Are you sure you want to logout?')) {
@@ -228,6 +244,15 @@ const HomePage: React.FC = () => {
                     <span>Browse Jobs</span>
                     <ArrowRight className="w-5 h-5" />
                   </Link>
+                  {user.userType === 'company' && (
+                    <Link 
+                      to="/app/recruiter/post-job"
+                      className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 flex items-center space-x-2"
+                    >
+                      <span>Post a Job</span>
+                      <ArrowRight className="w-5 h-5" />
+                    </Link>
+                  )}
                 </>
               ) : (
                 <>
@@ -250,20 +275,7 @@ const HomePage: React.FC = () => {
             </div>
             
             {/* Demo Button */}
-            <div className="flex justify-center mb-12">
-              <button 
-                onClick={() => setIsVideoPlaying(true)}
-                className="group flex items-center space-x-4 text-white hover:text-gray-300 transition-all duration-300 transform hover:scale-105 bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:border-white/30"
-              >
-                <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center backdrop-blur-sm group-hover:from-orange-600 group-hover:to-red-700 transition-all duration-300 shadow-lg">
-                  <Play className="w-6 h-6 ml-1" />
-                </div>
-                <div className="text-left">
-                  <span className="text-lg font-semibold block">Watch Platform Demo</span>
-                  <span className="text-sm text-gray-400">See RizeOS in action • 2 min</span>
-                </div>
-              </button>
-            </div>
+        
             
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
@@ -686,12 +698,12 @@ const HomePage: React.FC = () => {
                   Go to Dashboard
                 </Link>
               ) : (
-                <Link 
-                  to="/register"
-                  className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105"
-                >
-                  Get Started Free
-                </Link>
+              <Link 
+                to="/register"
+                className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105"
+              >
+                Get Started Free
+              </Link>
               )}
               <Link 
                 to="/jobs"

@@ -5,11 +5,11 @@ interface User {
   firstName: string;
   lastName: string;
   email: string;
-  role: string;
+  userType: 'jobseeker' | 'company' | 'admin';
   isVerified: boolean;
   phone?: string;
   headline?: string;
-  location?: string;
+  location?: any;
   companyName?: string;
   bio?: string;
 }
@@ -17,8 +17,8 @@ interface User {
 interface AuthContextType {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (userData: any) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
+  register: (userData: any) => Promise<User>;
   updateUser: (userData: Partial<User>) => Promise<void>;
   logout: () => void;
   isLoading: boolean;
@@ -54,15 +54,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (response.ok) {
         const data = await response.json();
         setUser(data.data.user);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
       } else {
         console.log('Token validation failed, clearing auth state');
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setToken(null);
         setUser(null);
       }
     } catch (error) {
       console.error('Error fetching user data:', error);
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
       setToken(null);
       setUser(null);
     } finally {
@@ -72,6 +75,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   useEffect(() => {
     if (token) {
+      // Hydrate from localStorage immediately for role-aware rendering
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch {}
+      }
       // Verify token and get user data
       fetchUserData();
     } else {
@@ -95,6 +105,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setToken(data.data.token);
         setUser(data.data.user);
         localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        return data.data.user as User;
       } else {
         throw new Error(data.message || 'Login failed');
       }
@@ -119,6 +131,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setToken(data.data.token);
         setUser(data.data.user);
         localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        return data.data.user as User;
       } else {
         throw new Error(data.message || 'Registration failed');
       }
@@ -153,6 +167,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUser(null);
     setToken(null);
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
   };
 
   return (

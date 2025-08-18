@@ -20,13 +20,25 @@ const DashboardPage: React.FC = () => {
     <div className="text-white">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <Link 
-          to="/profile" 
-          className="flex items-center space-x-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
-        >
-          <Edit3 className="w-4 h-4" />
-          <span>Edit Profile</span>
-        </Link>
+        <div className="flex space-x-3">
+          {user?.userType === 'company' ? (
+            <Link 
+              to="/app/recruiter/post-job" 
+              className="flex items-center space-x-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors"
+            >
+              <Briefcase className="w-4 h-4" />
+              <span>Post Job</span>
+            </Link>
+          ) : (
+            <Link 
+              to="/app/seeker/profile" 
+              className="flex items-center space-x-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
+            >
+              <Edit3 className="w-4 h-4" />
+              <span>Edit Profile</span>
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Profile Summary Card */}
@@ -163,13 +175,16 @@ const DashboardPage: React.FC = () => {
             </div>
           </Link>
 
-          <div className="flex items-center space-x-3 p-4 bg-white/5 rounded-lg border border-white/10">
-            <Users className="w-6 h-6 text-purple-400" />
+          <Link 
+            to="/post-job" 
+            className="flex items-center space-x-3 p-4 bg-white/5 rounded-lg border border-white/10 hover:border-white/30 transition-all duration-300 group"
+          >
+            <Briefcase className="w-6 h-6 text-purple-400 group-hover:scale-110 transition-transform" />
             <div>
-              <h4 className="text-white font-medium">Network</h4>
-              <p className="text-gray-400 text-sm">Coming soon</p>
+              <h4 className="text-white font-medium">Post Job</h4>
+              <p className="text-gray-400 text-sm">Hire talent</p>
             </div>
-          </div>
+          </Link>
         </div>
       </motion.div>
     </div>

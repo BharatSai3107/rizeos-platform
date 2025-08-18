@@ -14,9 +14,13 @@ const LoginPage: React.FC = () => {
     setIsLoading(true);
     
     try {
-      await login(email, password);
-      // Navigate to dashboard after successful login
-      navigate('/dashboard');
+      const loggedInUser = await login(email, password);
+      // Navigate to role dashboard after successful login
+      if (loggedInUser.userType === 'company') {
+        navigate('/app/recruiter/dashboard');
+      } else {
+        navigate('/app/seeker/dashboard');
+      }
     } catch (error) {
       console.error('Login error:', error);
       alert('Login failed. Please check your credentials.');

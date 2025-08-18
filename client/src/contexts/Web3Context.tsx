@@ -30,31 +30,22 @@ export const Web3Provider: React.FC<Web3ProviderProps> = ({ children }) => {
   const connectWallet = async () => {
     setIsLoading(true);
     try {
-      // Check if MetaMask is installed
+      // Prefer EVM (MetaMask); if not present, try Phantom (Solana)
       if (typeof window.ethereum !== 'undefined') {
-        const accounts = await window.ethereum.request({
-          method: 'eth_requestAccounts'
-        });
-        
-        if (accounts.length > 0) {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        if (accounts?.length > 0) {
           setWalletAddress(accounts[0]);
           setIsConnected(true);
-          
-          // Save to backend
-          await fetch('http://localhost:5000/api/web3/connect-wallet', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
-            },
-            body: JSON.stringify({
-              walletAddress: accounts[0],
-              walletType: 'MetaMask'
-            })
-          });
+        }
+      } else if (typeof window.solana !== 'undefined') {
+        const resp = await window.solana.connect();
+        const pubkey = resp?.publicKey?.toString?.();
+        if (pubkey) {
+          setWalletAddress(pubkey);
+          setIsConnected(true);
         }
       } else {
-        alert('Please install MetaMask to use Web3 features');
+        alert('Please install MetaMask (EVM) or Phantom (Solana) to use wallet features');
       }
     } catch (error) {
       console.error('Error connecting wallet:', error);
@@ -77,15 +68,22 @@ export const Web3Provider: React.FC<Web3ProviderProps> = ({ children }) => {
   };
 
   useEffect(() => {
-    // Check if wallet is already connected
+    // Check if any wallet is already connected
     if (typeof window.ethereum !== 'undefined') {
-      window.ethereum.request({ method: 'eth_accounts' })
-        .then((accounts: string[]) => {
-          if (accounts.length > 0) {
-            setWalletAddress(accounts[0]);
-            setIsConnected(true);
-          }
-        });
+      window.ethereum.request({ method: 'eth_accounts' }).then((accounts: string[]) => {
+        if (accounts?.length > 0) {
+          setWalletAddress(accounts[0]);
+          setIsConnected(true);
+        }
+      });
+    } else if (typeof window.solana !== 'undefined') {
+      window.solana?.connect({ onlyIfTrusted: true }).then((resp: any) => {
+        const pubkey = resp?.publicKey?.toString?.();
+        if (pubkey) {
+          setWalletAddress(pubkey);
+          setIsConnected(true);
+        }
+      }).catch(() => {});
     }
   }, []);
 
@@ -106,5 +104,6 @@ export const Web3Provider: React.FC<Web3ProviderProps> = ({ children }) => {
 declare global {
   interface Window {
     ethereum?: any;
+    solana?: any;
   }
 }

@@ -22,6 +22,7 @@ import {
   Globe
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import BioSkillExtractor from '../components/ai/BioSkillExtractor';
 
 interface Skill {
   id: string;
@@ -164,6 +165,23 @@ const ProfilePage: React.FC = () => {
       setNewSkill({ name: '', level: 'Beginner', category: '' });
       setShowAddSkill(false);
     }
+  };
+
+  const addSkillsBulk = (names: string[]) => {
+    const now = Date.now();
+    const additions: Skill[] = names.map((n, idx) => ({
+      id: `${now}-${idx}`,
+      name: n,
+      level: 'Intermediate',
+      category: 'Auto'
+    }));
+    // Merge, avoiding duplicates by name (case-insensitive)
+    const existing = new Set(skills.map(s => s.name.toLowerCase()));
+    const merged = [...skills];
+    additions.forEach(s => { if (!existing.has(s.name.toLowerCase())) merged.push(s); });
+    setSkills(merged);
+    setShowSuccessMessage('Top skills added from bio!');
+    setTimeout(() => setShowSuccessMessage(null), 2500);
   };
 
   const handleRemoveSkill = (skillId: string) => {
@@ -354,6 +372,11 @@ const ProfilePage: React.FC = () => {
                         rows={3}
                         placeholder="Tell us about yourself..."
                         className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      />
+                      <BioSkillExtractor
+                        bioText={profileData.bio}
+                        onSkillsDetected={addSkillsBulk}
+                        onBioReplace={(newBio) => setProfileData({ ...profileData, bio: newBio })}
                       />
                     </div>
                   </div>

@@ -30,6 +30,11 @@ const skillRoutes = require('./routes/skills');
 const aiRoutes = require('./routes/ai');
 const web3Routes = require('./routes/web3');
 const chatRoutes = require('./routes/chat');
+// const paymentRoutes = require('./routes/payments'); // legacy disabled
+const aiSkillsRoutes = require('./routes/aiSkills');
+// Models for optional demo seeding
+const User = require('./models/User');
+const Job = require('./models/Job');
 
 // Import middleware
 const { authenticateToken } = require('./middleware/auth');
@@ -78,6 +83,8 @@ app.use('/api/skills', skillRoutes);
 app.use('/api/ai', authenticateToken, aiRoutes);
 app.use('/api/web3', authenticateToken, web3Routes);
 app.use('/api/chat', authenticateToken, chatRoutes);
+// app.use('/api/payments', paymentRoutes); // legacy disabled
+app.use('/api/ai-skills', aiSkillsRoutes);
 
 // Socket.io connection handling
 io.on('connection', (socket) => {
@@ -119,6 +126,10 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/rizeos', 
 })
 .then(() => {
   console.log('✅ Connected to MongoDB');
+  // Optional demo seeding for development
+  if ((process.env.NODE_ENV || 'development') !== 'production') {
+    seedDemoData().catch((e) => console.error('Seed error:', e));
+  }
 })
 .catch((err) => {
   console.error('❌ MongoDB connection error:', err);
@@ -143,5 +154,86 @@ process.on('SIGTERM', () => {
 });
 
 module.exports = { app, io };
+
+async function seedDemoData() {
+  try {
+    const jobsCount = await Job.countDocuments();
+    if (jobsCount >= 3) {
+      console.log('🔸 Demo seed skipped: jobs already present');
+      return;
+    }
+    // Ensure at least one user exists to attribute postings
+    let anyUser = await User.findOne();
+    if (!anyUser) {
+      anyUser = await User.create({
+        firstName: 'Demo',
+        lastName: 'Recruiter',
+        email: `demo.recruiter@rizeos.local`,
+        password: 'Password123!',
+        userType: 'company',
+        companyName: 'DemoSeed Co',
+        emailVerified: true,
+        isVerified: true
+      });
+    }
+    const sample = [
+      {
+        title: 'Full Stack Engineer (React/Node)',
+        companyName: 'Acme Tech',
+        location: 'Bangalore, India',
+        jobType: 'full-time',
+        experience: 'mid-level',
+        salary: '₹18L - ₹28L',
+        description: 'Build and scale web apps using React and Node.js',
+        requirements: 'React, Node.js, TypeScript, MongoDB, AWS',
+        benefits: 'Health insurance, ESOPs',
+        postedBy: anyUser._id,
+        postedByEmail: anyUser.email,
+        status: 'active',
+        tier: 'basic',
+        paymentStatus: 'completed',
+        skills: ['react', 'node.js', 'typescript', 'mongodb', 'aws']
+      },
+      {
+        title: 'Frontend Engineer (React/TypeScript)',
+        companyName: 'DesignFirst',
+        location: 'Remote',
+        jobType: 'full-time',
+        experience: 'mid-level',
+        salary: '$100k - $130k',
+        description: 'Frontend product work with React, TS, Tailwind',
+        requirements: 'React, TypeScript, Tailwind, Testing',
+        benefits: 'Remote-first, Learning budget',
+        postedBy: anyUser._id,
+        postedByEmail: anyUser.email,
+        status: 'active',
+        tier: 'basic',
+        paymentStatus: 'completed',
+        skills: ['react', 'typescript', 'tailwind', 'testing']
+      },
+      {
+        title: 'Backend Engineer (Node.js)',
+        companyName: 'APIWorks',
+        location: 'Hyderabad, India',
+        jobType: 'full-time',
+        experience: 'mid-level',
+        salary: '₹15L - ₹24L',
+        description: 'APIs and microservices with Node.js',
+        requirements: 'Node.js, Express, PostgreSQL, Redis',
+        benefits: 'Hybrid work, Bonus',
+        postedBy: anyUser._id,
+        postedByEmail: anyUser.email,
+        status: 'active',
+        tier: 'basic',
+        paymentStatus: 'completed',
+        skills: ['node.js', 'express', 'postgresql', 'redis']
+      }
+    ];
+    await Job.insertMany(sample);
+    console.log('✅ Demo jobs seeded');
+  } catch (e) {
+    console.error('Seed exception:', e);
+  }
+}
 
 

@@ -4,9 +4,10 @@ import { useAuth } from '../../contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  allowed?: Array<'jobseeker' | 'company' | 'admin'>;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowed }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -19,6 +20,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (allowed && !allowed.includes(user.userType)) {
+    // Redirect to the correct dashboard based on role
+    return user.userType === 'company'
+      ? <Navigate to="/app/recruiter/dashboard" replace />
+      : <Navigate to="/app/seeker/dashboard" replace />;
   }
 
   return <>{children}</>;

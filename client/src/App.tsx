@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { Toaster } from 'react-hot-toast';
 import { HelmetProvider } from 'react-helmet-async';
@@ -15,7 +15,12 @@ import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import JobsPage from './pages/JobsPage';
 import ProfilePage from './pages/ProfilePage';
+import PostJobPage from './pages/PostJobPage';
+import MyJobsPage from './pages/MyJobsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import SeekerDashboard from './pages/seeker/SeekerDashboard';
+import RecruiterDashboard from './pages/recruiter/RecruiterDashboard';
+import { useAuth } from './contexts/AuthContext';
 import './styles/globals.css';
 
 const queryClient = new QueryClient({
@@ -28,6 +33,12 @@ const queryClient = new QueryClient({
 });
 
 function App() {
+  const RoleRedirect: React.FC = () => {
+    const { user } = useAuth();
+    if (!user) return <Navigate to="/login" replace />;
+    if (user.userType === 'company') return <Navigate to="/app/recruiter/dashboard" replace />;
+    return <Navigate to="/app/seeker/dashboard" replace />;
+  };
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
@@ -42,26 +53,72 @@ function App() {
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/register" element={<RegisterPage />} />
                       <Route path="/jobs" element={<JobsPage />} />
-                      <Route 
-                        path="/dashboard" 
+                      <Route path="/dashboard" element={<RoleRedirect />} />
+
+                      {/* Seeker area */}
+                      <Route
+                        path="/app/seeker/dashboard"
                         element={
-                          <ProtectedRoute>
+                          <ProtectedRoute allowed={["jobseeker", "admin"]}>
                             <Layout>
-                              <DashboardPage />
+                              <SeekerDashboard />
                             </Layout>
                           </ProtectedRoute>
-                        } 
+                        }
                       />
-                      <Route 
-                        path="/profile" 
+                      <Route
+                        path="/app/seeker/profile"
                         element={
-                          <ProtectedRoute>
+                          <ProtectedRoute allowed={["jobseeker", "admin"]}>
                             <Layout>
                               <ProfilePage />
                             </Layout>
                           </ProtectedRoute>
-                        } 
+                        }
                       />
+                      <Route
+                        path="/app/seeker/jobs"
+                        element={
+                          <ProtectedRoute allowed={["jobseeker", "admin"]}>
+                            <Layout>
+                              <JobsPage />
+                            </Layout>
+                          </ProtectedRoute>
+                        }
+                      />
+
+                      {/* Recruiter area */}
+                      <Route
+                        path="/app/recruiter/dashboard"
+                        element={
+                          <ProtectedRoute allowed={["company", "admin"]}>
+                            <Layout>
+                              <RecruiterDashboard />
+                            </Layout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/app/recruiter/post-job"
+                        element={
+                          <ProtectedRoute allowed={["company", "admin"]}>
+                            <Layout>
+                              <PostJobPage />
+                            </Layout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/app/recruiter/my-jobs"
+                        element={
+                          <ProtectedRoute allowed={["company", "admin"]}>
+                            <Layout>
+                              <MyJobsPage />
+                            </Layout>
+                          </ProtectedRoute>
+                        }
+                      />
+
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                     <Toaster

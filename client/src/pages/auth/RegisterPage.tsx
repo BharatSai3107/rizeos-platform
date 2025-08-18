@@ -48,8 +48,12 @@ const RegisterPage: React.FC = () => {
     setIsLoading(true);
     
     try {
-      await register(formData);
-      navigate('/dashboard');
+      const newUser = await register(formData);
+      if (newUser.userType === 'company') {
+        navigate('/app/recruiter/dashboard');
+      } else {
+        navigate('/app/seeker/dashboard');
+      }
     } catch (err: any) {
       setError(err.message || 'Registration failed');
     } finally {
